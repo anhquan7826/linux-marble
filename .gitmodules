@@ -1,0 +1,12 @@
+[submodule "addons-marble"]
+	path = addons-marble
+	url = https://github.com/anhquan7826/addons-marble.git
+[submodule "initramfs-marble"]
+	path = initramfs-marble
+	url = https://github.com/anhquan7826/initramfs-marble.git
+[submodule "linux-kernel-marble"]
+	path = linux-kernel-marble
+	url = https://github.com/anhquan7826/linux-kernel-marble.git
+[submodule "u-boot-marble"]
+	path = u-boot-marble
+	url = https://github.com/iLtanaka/u-boot-marble.git
