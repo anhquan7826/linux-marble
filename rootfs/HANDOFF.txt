@@ -1,0 +1,35 @@
+Linux for marble - work handoff
+
+Repository:
+/home/g706384/Workspaces/linux-marble
+
+Current state:
+- rootfs/build-arch.sh builds a minimal Arch Linux ARM root filesystem with
+  systemd. Its default root password is "password".
+- The script targets /media/g706384/LINUX_ROOT. It has not successfully
+  downloaded or built the root filesystem. At last check, the partition
+  contained only lost+found.
+- The script's default download source is
+  http://os.archlinuxarm.org/os. That server timed out from the previous
+  environment. The HTTPS Florida mirror responded and can be selected with
+  ALARM_BASE if needed.
+- README.md contains the expanded userdata repartition guide.
+- initramfs-marble/hooks/40-usb-debug.sh and
+  boot/extlinux/extlinux.conf contain the earlier USB role change: the default
+  boot entry requests host mode; marble.debug=y requests peripheral/RNDIS debug
+  mode.
+- ADSP startup has not been added to the initramfs. Its firmware is already
+  present in addons-marble/firmware/marble, but firmware inclusion and module
+  startup still need to be implemented and tested.
+
+Build the root filesystem:
+
+With the root partition mounted and empty, run from the repository root:
+
+  sudo ./rootfs/build-arch.sh /media/g706384/LINUX_ROOT
+
+The script checks the downloaded archive against the server's MD5 file, sets
+the root password and hostname, writes fstab entries when it finds partition
+UUIDs, and installs kernel modules if the kernel tree is built. The download
+did not complete in the previous environment, so check the script's output
+when running it.

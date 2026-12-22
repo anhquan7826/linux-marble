@@ -32,7 +32,7 @@ setup_toolchain() {
         return 1
     fi
     
-    if ! tar xf "$TOOLCHAIN/toolchain.tar.xz" -C "$TOOLCHAIN"; then
+    if ! tar xf "$TOOLCHAIN/toolchain.tar.xz" -C "$TOOLCHAIN" --strip-components=1; then
         echo "Toolchain extraction failed!" >&2
         return 1
     fi
@@ -46,6 +46,8 @@ fi
 
 git submodule update --init --recursive
 
-export PATH="$PATH:$TOOLCHAIN/bin"
+export PATH="$PATH:$TOOLCHAIN/bin:$ROOTDIR/tools/mkbootimg"
 export ARCH=arm64
 export CROSS_COMPILE=aarch64-none-linux-gnu-
+
+echo "Done"

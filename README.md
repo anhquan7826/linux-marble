@@ -116,9 +116,107 @@ The phone storage's `userdata` partition must be split into two partitions:
 | `esp` | FAT32 | Kernel, Device Tree Blob, initramfs, and U-Boot configuration |
 | `root` | ext4 | Linux root filesystem |
 
-The partition table uses 4096-byte sectors. Filesystem block sizes must be at least 4096 bytes. Use the partitioning and restoration procedure in the U-Boot guide; do not use tools or assumptions that expect 512-byte sectors.
+The partition table uses 4096-byte sectors. Filesystem block sizes must be at least 4096 bytes. Do not use tools or assumptions that expect 512-byte sectors.
 
-When using a dual-boot layout, keep enough space for Android and follow the Android data-wipe instructions in the U-Boot guide.
+Shrinking `userdata` MAY destroy the Android data on it. Back up everything first if you have anything important.
+
+The steps below are run from a rooted recovery (for example OrangeFox or TWRP) over `adb shell`, with `parted` and `busybox` available.
+
+### 1. Find `userdata` and release it
+
+```sh
+adb shell
+ls -l /dev/block/by-name/userdata
+parted /dev/block/sda unit s print
+```
+
+On marble, `userdata` is the last partition on `/dev/block/sda`, usually number `34`. The unnamed 4 KiB partition `33` is part of the stock layout; leave it untouched.
+
+`userdata` must not be in use while it is resized:
+
+```sh
+umount /data
+umount /sdcard 2>/dev/null
+ls /sys/class/block/sda34/holders/
+```
+
+The `holders` directory must be empty. If a `dm-*` device is still listed, reboot into recovery without decrypting data, or skip mounting `/data`, and check again.
+
+Both TWRP and OrangeFox have an option to unmount /data in their settings.
+
+### 2. Plan the new layout
+
+All values are in 4096-byte sectors:
+
+| Size | Sectors |
+|---|---|
+| 1 GiB | `262144` |
+| 64 GiB | `16777216` |
+
+Take the start and end sectors of `userdata` from `parted ... unit s print`, then calculate:
+
+```text
+ROOT_END   = current userdata end
+ROOT_START = ROOT_END - <root sectors> + 1
+ESP_END    = ROOT_START - 1
+ESP_START  = ESP_END - 262144 + 1
+DATA_END   = ESP_START - 1
+```
+
+Example for a 256 GB phone with a 1 GiB ESP and a 64 GiB root partition:
+
+| Partition | Number | Start | End | Size |
+|---|---|---|---|---|
+| `userdata` (before) | 34 | `3107328s` | `61880063s` | ~224 GiB |
+| `userdata` (after) | 34 | `3107328s` | `44840703s` | ~159 GiB |
+| `esp` | 35 | `44840704s` | `45102847s` | 1 GiB |
+| `root` | 36 | `45102848s` | `61880063s` | 64 GiB |
+
+### 3. Resize and create the partitions
+
+Replace the numbers with the values calculated for your phone:
+
+```sh
+parted /dev/block/sda
+(parted) unit s
+(parted) resizepart 34 44840703s
+(parted) mkpart esp fat32 44840704s 45102847s
+(parted) mkpart root ext4 45102848s 61880063s
+(parted) print
+(parted) quit
+```
+
+Confirm the shrink warning for `resizepart`. The new partitions must be named exactly `esp` and `root`; U-Boot finds the ESP by its GPT name.
+
+Reboot into recovery so that the kernel reloads the partition table:
+
+```sh
+adb reboot recovery
+```
+
+### 4. Format the new partitions
+
+Make sure the device names are the new partitions, not `userdata`:
+
+```sh
+adb shell 'cat /sys/class/block/sda35/uevent /sys/class/block/sda36/uevent | grep PARTNAME'
+```
+
+Then format them:
+
+```sh
+adb shell 'mkfs.fat -F 32 -S 4096 -n ESP /dev/block/sda35'
+adb shell 'mke2fs -t ext4 -b 4096 -L LINUX_ROOT /dev/block/sda36'
+adb shell 'busybox blkid /dev/block/sda35 /dev/block/sda36'
+```
+
+Note the `UUID` of the root partition; it is used in the kernel command line.
+
+### 5. Restore Android
+
+The shrunk `userdata` filesystem is no longer valid. In recovery, use **Wipe → Format Data** (type `yes`), which recreates it with the new size. Then reboot to Android, set it up, and restore your backup.
+
+Do not format `userdata` with `mkfs` tools manually; let the recovery or Android create it.
 
 ## Copy the boot files
 

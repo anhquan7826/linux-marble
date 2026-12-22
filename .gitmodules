@@ -10,3 +10,6 @@
 [submodule "u-boot-marble"]
 	path = u-boot-marble
 	url = https://github.com/iLtanaka/u-boot-marble.git
+[submodule "tools/mkbootimg"]
+	path = tools/mkbootimg
+	url = https://android.googlesource.com/platform/system/tools/mkbootimg
