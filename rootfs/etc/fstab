@@ -1,0 +1,4 @@
+# <file system> <dir> <type> <options> <dump> <pass>
+UUID=15E1-494A /efi vfat rw,relatime,fmask=0022,dmask=0022,nofail 0 2
+UUID=489b9c47-16f7-4bbc-8710-db46cf60224f / ext4 rw,relatime 0 1
+/dev/disk/by-partlabel/persist /mnt/vendor/persist ext4 defaults,nofail 0 2

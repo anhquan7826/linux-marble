@@ -67,11 +67,27 @@ The initramfs is also responsible for locating the root partition and starting t
 
 Create a root filesystem using Debian, Fedora, Arch Linux, or another distribution of your choice.
 
-For Debian, `debootstrap` is one possible option:
+For Debian 13 (arm64), use the included `debootstrap` script:
 
 ```sh
-sudo debootstrap stable /path/to/rootfs
+sudo ./rootfs/build-debian.sh /path/to/rootfs
 ```
+
+The minimal Debian image explicitly includes `udev` and `kmod` so
+device events can trigger kernel module loading.
+
+The host needs `debootstrap` and, when it is not itself arm64, AArch64
+user-mode emulation registered with the `binfmt_misc` fix-binary flag.
+
+For Fedora on arm64, use the included DNF bootstrap script (set
+`FEDORA_RELEASEVER` to select a Fedora release):
+
+```sh
+sudo ./rootfs/build-fedora.sh /path/to/rootfs
+```
+
+The host needs DNF and, when it is not itself arm64, AArch64 user-mode emulation
+registered with the `binfmt_misc` fix-binary flag so Fedora package scriptlets can run.
 
 Other distributions can be created with their native rootfs or bootstrap tools. The resulting directory must be a complete root filesystem with `/bin`, `/etc`, `/lib`, and the remaining standard directories.
 
@@ -252,3 +268,26 @@ If the system does not start, check:
 - The ESP filesystem type
 - The root filesystem UUID in the kernel command line
 - Kernel, DTB, and initramfs paths in `/extlinux/others.conf`
+
+## Packing and unpacking rootfs
+
+After building a rootfs in your host system, package it with:
+
+```sh
+sudo tar --xattrs --acls --selinux --numeric-owner -S -czf rootfs.tar.gz \
+  --exclude='./dev/*' \
+  --exclude='./proc/*' \
+  --exclude='./sys/*' \
+  --exclude='./run/*' \
+  --exclude='./tmp/*' \
+  --exclude='./mnt/*' \
+  --exclude='./media/*' \
+  --exclude='./lost+found' \
+  -C /path/to/rootfs .
+```
+
+and extract it to your linux root partition using:
+
+```sh
+sudo tar --xattrs --acls --selinux --numeric-owner -xpf rootfs.tar.gz -C /target/rootfs
+```
