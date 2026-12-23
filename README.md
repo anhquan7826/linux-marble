@@ -91,6 +91,37 @@ registered with the `binfmt_misc` fix-binary flag so Fedora package scriptlets c
 
 Other distributions can be created with their native rootfs or bootstrap tools. The resulting directory must be a complete root filesystem with `/bin`, `/etc`, `/lib`, and the remaining standard directories.
 
+For Arch Linux ARM, use `sudo ./rootfs/build-arch.sh /path/to/empty-rootfs`. To allow root SSH login with a strong, unique password, run this from Bash on the host:
+
+```bash
+read -rsp 'New Marble root password: ' ROOT_PASSWORD
+printf '\n'
+ROOT_PASSWORD="$ROOT_PASSWORD" sudo --preserve-env=ROOT_PASSWORD ROOT_SSH=1 \
+    ./rootfs/build-arch.sh /path/to/empty-rootfs
+unset ROOT_PASSWORD
+```
+
+In this mode, only `root` can log in over SSH (including blocking the stock `alarm` account). Once the phone has booted into Arch and has network access, connect with `ssh root@<phone-ip>` on a trusted network.
+
+For Fedora 45 (aarch64), install `umoci`, `curl`, `xz`, `openssl`, and the
+`systemctl` and `util-linux` tools on the Linux build host. On x86-64, also
+enable QEMU user-mode emulation for aarch64 through `binfmt_misc`.
+
+```sh
+sudo ./rootfs/build-fedora.sh /path/to/empty-rootfs
+```
+
+If the host needs an HTTP proxy to reach Fedora, preserve `http_proxy`,
+`https_proxy`, and `no_proxy` when running the script with `sudo`.
+
+The script verifies the Fedora base archive, installs systemd and Wi-Fi tools,
+and installs the Marble modules if the kernel has been built. It does not
+install a Fedora kernel or write the ESP. Use the same Marble kernel, DTB, and
+initramfs as for Arch, then install the addons using their Fedora instructions.
+Local root login defaults to `password`; change it before regular use. To opt in
+to root SSH, use the same password prompt command as above with
+`./rootfs/build-fedora.sh` instead.
+
 ## Install Marble addons
 
 Mount the root filesystem and enter it with `chroot`:

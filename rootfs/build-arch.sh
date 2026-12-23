@@ -5,6 +5,7 @@
 #
 # Environment:
 #   ROOT_PASSWORD  root password (default: password)
+#   ROOT_SSH=1     enable root SSH password login (requires a non-default ROOT_PASSWORD)
 #   HOSTNAME       hostname (default: marble)
 #   KDIR           built kernel tree for modules (default: linux-kernel-marble)
 #   CROSS_COMPILE  toolchain prefix (default: .toolchain/bin/aarch64-none-linux-gnu-)
@@ -16,6 +17,7 @@ set -eu
 ROOTDIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 TARGET=${1:-}
 ROOT_PASSWORD=${ROOT_PASSWORD:-password}
+ROOT_SSH=${ROOT_SSH:-0}
 HOSTNAME=${HOSTNAME:-marble}
 KDIR=${KDIR:-$ROOTDIR/linux-kernel-marble}
 CROSS_COMPILE=${CROSS_COMPILE:-$ROOTDIR/.toolchain/bin/aarch64-none-linux-gnu-}
@@ -37,6 +39,18 @@ TARGET=$(CDPATH= cd -- "$TARGET" && pwd)
 if [ "$FORCE" != 1 ] && [ -n "$(ls -A "$TARGET" | grep -vx lost+found || true)" ]; then
   die "$TARGET is not empty (set FORCE=1 to extract anyway)"
 fi
+
+case "$ROOT_SSH" in
+  0) ;;
+  1)
+    case "$ROOT_PASSWORD" in
+      password|*'
+'*) die "ROOT_SSH=1 requires a non-default, single-line ROOT_PASSWORD" ;;
+    esac
+    command -v systemctl >/dev/null || die "ROOT_SSH=1 requires systemctl on the host"
+    ;;
+  *) die "ROOT_SSH must be 0 or 1" ;;
+esac
 
 log "Downloading $ALARM_TARBALL"
 mkdir -p "$CACHE"
@@ -85,6 +99,17 @@ if [ -f "$KDIR/include/config/kernel.release" ] && [ -f "$KDIR/modules.order" ];
     INSTALL_MOD_PATH="$TARGET" INSTALL_MOD_STRIP=1 modules_install
 else
   log "Kernel not built in $KDIR, skipping modules"
+fi
+
+if [ "$ROOT_SSH" = 1 ]; then
+  [ -x "$TARGET/usr/bin/sshd" ] || die "OpenSSH is missing from the target root filesystem"
+  log "Enabling root SSH password login"
+  install -Dm644 /dev/stdin "$TARGET/etc/ssh/sshd_config.d/00-marble-root.conf" <<'EOF'
+PermitRootLogin yes
+PasswordAuthentication yes
+AllowUsers root
+EOF
+  systemctl --root="$TARGET" enable sshd.service
 fi
 
 sync
