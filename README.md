@@ -91,7 +91,33 @@ registered with the `binfmt_misc` fix-binary flag so Fedora package scriptlets c
 
 Other distributions can be created with their native rootfs or bootstrap tools. The resulting directory must be a complete root filesystem with `/bin`, `/etc`, `/lib`, and the remaining standard directories.
 
-For Arch Linux ARM, use `sudo ./rootfs/build-arch.sh /path/to/empty-rootfs`. To allow root SSH login with a strong, unique password, run this from Bash on the host:
+For Arch Linux ARM, build a console installation with:
+
+```sh
+sudo ./rootfs/build-arch.sh /path/to/empty-rootfs
+```
+
+The host needs GnuPG (`gpg` and `gpgv`), `curl`, `openssl`, `systemctl`, and
+`unshare`. On a non-ARM64 host, register AArch64 QEMU user-mode emulation with
+the `binfmt_misc` fix-binary (`F`) flag. The builder uses the official Arch
+Linux ARM image and package endpoints by default. `ALARM_BASE` and
+`ALARM_MIRROR` override those endpoints independently.
+
+The builder verifies the signed image, initializes Pacman's keyring, and
+installs an up-to-date `base` system with Wi-Fi, filesystem tools, manuals,
+audio and Bluetooth utilities, and the tools needed to build the Marble
+addons. It enables NetworkManager and configures `en_US.UTF-8`. It uses the
+Marble kernel and the existing U-Boot/ESP workflow, not the stock Arch kernel
+or a PC bootloader. Install the Marble addons separately for device-specific
+firmware and configuration. This does not install a desktop or the full
+Qualcomm cellular stack.
+
+After boot, log in locally as `root` (default password: `password`), change
+the root password with `passwd`, and run `passwd alarm` to enable the regular
+`alarm` account with `sudo` access. Use `nmtui` to connect to Wi-Fi.
+
+SSH is disabled by default. To allow root SSH login with a strong, unique
+password, run this from Bash on the host:
 
 ```bash
 read -rsp 'New Marble root password: ' ROOT_PASSWORD
