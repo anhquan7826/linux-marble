@@ -73,11 +73,16 @@ For Debian 13 (arm64), use the included `debootstrap` script:
 sudo ./rootfs/build-debian.sh /path/to/rootfs
 ```
 
-The minimal Debian image explicitly includes `udev` and `kmod` so
-device events can trigger kernel module loading.
+The builder bootstraps the Debian base with `udev` and `kmod`, then uses APT to
+install Wi-Fi, SSH, console utilities, and the Marble addon build dependencies.
+It enables NetworkManager and systemd-resolved for networking and DNS and
+configures `en_US.UTF-8`. APT uses the host resolver during the build; the
+booted system gets its own DNS settings from the network. The builder does not
+install a desktop, the stock Debian kernel, or a PC bootloader.
 
-The host needs `debootstrap` and, when it is not itself arm64, AArch64
-user-mode emulation registered with the `binfmt_misc` fix-binary flag.
+The host needs `debootstrap`, `openssl`, `systemctl`, and `unshare`. On a
+non-arm64 host, register AArch64 user-mode emulation with the `binfmt_misc`
+fix-binary flag.
 
 For Fedora on arm64, use the included DNF bootstrap script (set
 `FEDORA_RELEASEVER` to select a Fedora release):
