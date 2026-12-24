@@ -104,6 +104,8 @@ ln -sfn /run/systemd/resolve/resolv.conf "$TARGET/etc/resolv.conf"
 # Give the package transaction host DNS without exposing host disks or sockets.
 unshare --mount --pid --fork --kill-child --propagation private sh -eu -c '
   target=$1
+  # Pacman CheckSpace needs the chroot root to appear in the mount table.
+  mount --bind "$target" "$target"
   mount -t tmpfs tmpfs "$target/dev"
   for node in null zero random urandom; do
     touch "$target/dev/$node"
