@@ -21,6 +21,10 @@ CROSS_COMPILE=${CROSS_COMPILE:-$ROOTDIR/.toolchain/bin/aarch64-none-linux-gnu-}
 FEDORA_RELEASEVER=${FEDORA_RELEASEVER:-45}
 FORCE=${FORCE:-0}
 
+# Change your UUID here
+root_uuid=sample
+esp_uuid=sample
+
 die() { echo "ERROR: $*" >&2; exit 1; }
 log() { echo "==> $*"; }
 
@@ -95,9 +99,6 @@ sed -i "s|^root:[^:]*:|root:$hash:|" "$TARGET/etc/shadow"
 
 log "Setting hostname to $HOSTNAME"
 echo "$HOSTNAME" > "$TARGET/etc/hostname"
-
-root_uuid="sample"
-esp_uuid="sample"
 
 log "Writing /etc/fstab"
 {

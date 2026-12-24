@@ -25,6 +25,7 @@ CROSS_COMPILE=${CROSS_COMPILE:-$ROOTDIR/.toolchain/bin/aarch64-none-linux-gnu-}
 CACHE=${CACHE:-$ROOTDIR/.work/rootfs}
 FORCE=${FORCE:-0}
 
+# Change your UUID here
 root_uuid=sample
 esp_uuid=sample
 

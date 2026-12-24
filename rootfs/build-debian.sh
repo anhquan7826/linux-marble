@@ -23,6 +23,7 @@ DEBIAN_RELEASE=${DEBIAN_RELEASE:-trixie}
 DEBIAN_MIRROR=${DEBIAN_MIRROR:-https://deb.debian.org/debian}
 FORCE=${FORCE:-0}
 
+# Change your UUID here
 root_uuid=sample
 esp_uuid=sample
 
@@ -102,7 +103,7 @@ unshare --mount --pid --fork --kill-child --propagation private sh -eu -c '
     dbus network-manager systemd-resolved wpasupplicant iw wireless-regdb iproute2 iputils-ping \
     openssh-server sudo curl git rsync less nano vim-tiny bash-completion \
     man-db manpages locales usbutils e2fsprogs dosfstools \
-    alsa-utils bluez modemmanager libqmi-utils \
+    alsa-utils alsa-ucm-conf bluez modemmanager libqmi-utils \
     build-essential bzip2 cmake meson ninja-build pkg-config python3 valgrind \
     libjson-c-dev libglib2.0-dev libgudev-1.0-dev libpolkit-gobject-1-dev \
     libqmi-glib-dev libprotobuf-c-dev protobuf-c-compiler protobuf-compiler
