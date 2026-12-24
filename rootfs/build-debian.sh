@@ -105,7 +105,7 @@ mkdir -p "$TARGET/efi"
 
 if [ -f "$KDIR/include/config/kernel.release" ] && [ -f "$KDIR/modules.order" ]; then
   log "Installing kernel modules $(cat "$KDIR/include/config/kernel.release")"
-  make -C "$KDIR" ARCH=arm64 CROSS_COMPILE="$CROSS_COMPILE" \
+  make -C "$KDIR" \
     INSTALL_MOD_PATH="$TARGET" INSTALL_MOD_STRIP=1 modules_install
 else
   log "Kernel not built in $KDIR, skipping modules"

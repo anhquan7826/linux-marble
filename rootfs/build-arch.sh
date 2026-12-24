@@ -25,6 +25,9 @@ CROSS_COMPILE=${CROSS_COMPILE:-$ROOTDIR/.toolchain/bin/aarch64-none-linux-gnu-}
 CACHE=${CACHE:-$ROOTDIR/.work/rootfs}
 FORCE=${FORCE:-0}
 
+root_uuid=sample
+esp_uuid=sample
+
 ALARM_MIRROR=${ALARM_MIRROR:-http://mirror.archlinuxarm.org}
 ALARM_BASE=${ALARM_BASE:-http://os.archlinuxarm.org/os}
 ALARM_TARBALL=ArchLinuxARM-aarch64-latest.tar.gz
@@ -142,14 +145,6 @@ EOF
 log "Setting hostname to $HOSTNAME"
 echo "$HOSTNAME" > "$TARGET/etc/hostname"
 
-root_uuid=
-if [ "$(findmnt -no TARGET --target "$TARGET" 2>/dev/null)" = "$TARGET" ]; then
-  root_uuid=$(blkid -s UUID -o value "$(findmnt -no SOURCE --target "$TARGET")" 2>/dev/null || true)
-fi
-esp_dev=$(blkid -L ESP 2>/dev/null || true)
-esp_uuid=
-[ -n "$esp_dev" ] && esp_uuid=$(blkid -s UUID -o value "$esp_dev" 2>/dev/null || true)
-
 log "Writing /etc/fstab"
 {
   echo "# <file system> <dir> <type> <options> <dump> <pass>"
@@ -164,7 +159,7 @@ mkdir -p "$TARGET/efi"
 
 if [ -f "$KDIR/include/config/kernel.release" ] && [ -f "$KDIR/modules.order" ]; then
   log "Installing kernel modules $(cat "$KDIR/include/config/kernel.release")"
-  make -C "$KDIR" ARCH=arm64 CROSS_COMPILE="$CROSS_COMPILE" \
+  make -C "$KDIR" \
     INSTALL_MOD_PATH="$TARGET" INSTALL_MOD_STRIP=1 modules_install
 else
   log "Kernel not built in $KDIR, skipping modules"
