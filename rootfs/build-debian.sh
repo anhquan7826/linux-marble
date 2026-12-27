@@ -103,7 +103,8 @@ unshare --mount --pid --fork --kill-child --propagation private sh -eu -c '
     dbus network-manager systemd-resolved wpasupplicant iw wireless-regdb iproute2 iputils-ping \
     openssh-server sudo curl git rsync less nano vim-tiny bash-completion \
     man-db manpages locales usbutils e2fsprogs dosfstools \
-    alsa-utils alsa-ucm-conf bluez modemmanager libqmi-utils \
+    alsa-utils alsa-ucm-conf bluez feedbackd libcamera-tools libcamera-ipa \
+    modemmanager libqmi-utils \
     build-essential bzip2 cmake meson ninja-build pkg-config python3 valgrind \
     libjson-c-dev libglib2.0-dev libgudev-1.0-dev libpolkit-gobject-1-dev \
     libqmi-glib-dev libprotobuf-c-dev protobuf-c-compiler protobuf-compiler
@@ -136,8 +137,10 @@ log "Writing /etc/fstab"
   if [ -n "$esp_uuid" ]; then
     echo "UUID=$esp_uuid /efi vfat rw,relatime,fmask=0022,dmask=0022,nofail 0 2"
   fi
+  echo "/dev/disk/by-partlabel/persist /mnt/vendor/persist ext4 rw,nosuid,nodev,nofail 0 2"
 } > "$TARGET/etc/fstab"
 mkdir -p "$TARGET/efi"
+mkdir -p "$TARGET/mnt/vendor/persist"
 
 if [ -f "$KDIR/include/config/kernel.release" ] && [ -f "$KDIR/modules.order" ]; then
   log "Installing kernel modules $(cat "$KDIR/include/config/kernel.release")"

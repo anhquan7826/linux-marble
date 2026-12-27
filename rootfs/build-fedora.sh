@@ -88,7 +88,7 @@ dnf -y \
   --forcearch=aarch64 \
   --setopt="reposdir=$REPO_DIR" \
   --setopt=install_weak_deps=False \
-  install @core
+  install @core feedbackd libcamera libcamera-ipa
 
 log "Setting root password"
 hash=$(printf '%s' "$ROOT_PASSWORD" | openssl passwd -6 -stdin)
@@ -109,8 +109,10 @@ log "Writing /etc/fstab"
   if [ -n "$esp_uuid" ]; then
     echo "UUID=$esp_uuid /efi vfat rw,relatime,fmask=0022,dmask=0022,nofail 0 2"
   fi
+  echo "/dev/disk/by-partlabel/persist /mnt/vendor/persist ext4 rw,nosuid,nodev,nofail 0 2"
 } > "$TARGET/etc/fstab"
 mkdir -p "$TARGET/efi"
+mkdir -p "$TARGET/mnt/vendor/persist"
 
 if [ -f "$KDIR/include/config/kernel.release" ] && [ -f "$KDIR/modules.order" ]; then
   log "Installing kernel modules $(cat "$KDIR/include/config/kernel.release")"

@@ -132,7 +132,8 @@ unshare --mount --pid --fork --kill-child --propagation private sh -eu -c '
     base archlinuxarm-keyring linux-firmware kmod e2fsprogs dosfstools \
     networkmanager wpa_supplicant iw wireless-regdb openssh sudo \
     curl git rsync less nano bash-completion man-db man-pages usbutils \
-    alsa-utils bluez bluez-utils iio-sensor-proxy modemmanager libqmi \
+    alsa-utils bluez bluez-utils feedbackd libcamera libcamera-tools \
+    iio-sensor-proxy modemmanager libqmi \
     base-devel meson ninja cmake json-c valgrind
   sed -i "s/^#en_US\.UTF-8[[:blank:]]/en_US.UTF-8 /" "$target/etc/locale.gen"
   chroot "$target" /usr/bin/locale-gen
@@ -155,8 +156,10 @@ log "Writing /etc/fstab"
   if [ -n "$esp_uuid" ]; then
     echo "UUID=$esp_uuid /efi vfat rw,relatime,fmask=0022,dmask=0022,nofail 0 2"
   fi
+  echo "/dev/disk/by-partlabel/persist /mnt/vendor/persist ext4 rw,nosuid,nodev,nofail 0 2"
 } > "$TARGET/etc/fstab"
 mkdir -p "$TARGET/efi"
+mkdir -p "$TARGET/mnt/vendor/persist"
 
 if [ -f "$KDIR/include/config/kernel.release" ] && [ -f "$KDIR/modules.order" ]; then
   log "Installing kernel modules $(cat "$KDIR/include/config/kernel.release")"

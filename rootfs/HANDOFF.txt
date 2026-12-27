@@ -29,7 +29,8 @@ With the root partition mounted and empty, run from the repository root:
   sudo ./rootfs/build-arch.sh /media/g706384/LINUX_ROOT
 
 The script checks the downloaded archive against the server's MD5 file, sets
-the root password and hostname, writes fstab entries when it finds partition
-UUIDs, and installs kernel modules if the kernel tree is built. The download
+the root password and hostname, writes fstab entries for detected partition
+UUIDs and the Android persist partition, and installs kernel modules if the
+kernel tree is built. The download
 did not complete in the previous environment, so check the script's output
 when running it.
