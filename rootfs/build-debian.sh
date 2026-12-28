@@ -7,7 +7,6 @@
 #   ROOT_PASSWORD   root password (default: password)
 #   HOSTNAME        hostname (default: marble)
 #   KDIR            built kernel tree for modules (default: linux-kernel-marble)
-#   CROSS_COMPILE   toolchain prefix (default: .toolchain/bin/aarch64-none-linux-gnu-)
 #   DEBIAN_RELEASE  Debian suite (default: trixie)
 #   DEBIAN_MIRROR   Debian mirror (default: https://deb.debian.org/debian)
 #   FORCE=1         allow a non-empty target directory
@@ -18,7 +17,6 @@ TARGET=${1:-}
 ROOT_PASSWORD=${ROOT_PASSWORD:-password}
 HOSTNAME=${HOSTNAME:-marble}
 KDIR=${KDIR:-$ROOTDIR/linux-kernel-marble}
-CROSS_COMPILE=${CROSS_COMPILE:-$ROOTDIR/.toolchain/bin/aarch64-none-linux-gnu-}
 DEBIAN_RELEASE=${DEBIAN_RELEASE:-trixie}
 DEBIAN_MIRROR=${DEBIAN_MIRROR:-https://deb.debian.org/debian}
 FORCE=${FORCE:-0}

@@ -44,8 +44,6 @@ if ! setup_toolchain; then
     return 1 2>/dev/null || exit 1
 fi
 
-git submodule update --init --recursive
-
 export PATH="$PATH:$TOOLCHAIN/bin:$ROOTDIR/tools/mkbootimg"
 export ARCH=arm64
 export CROSS_COMPILE=aarch64-none-linux-gnu-

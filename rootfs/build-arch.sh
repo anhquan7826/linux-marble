@@ -8,7 +8,6 @@
 #   ROOT_SSH=1     enable root SSH password login (requires a non-default ROOT_PASSWORD)
 #   HOSTNAME       hostname (default: marble)
 #   KDIR           built kernel tree for modules (default: linux-kernel-marble)
-#   CROSS_COMPILE  toolchain prefix (default: .toolchain/bin/aarch64-none-linux-gnu-)
 #   CACHE          download directory (default: .work/rootfs)
 #   ALARM_MIRROR   package server (default: http://mirror.archlinuxarm.org)
 #   ALARM_BASE     image download directory (default: http://os.archlinuxarm.org/os)
@@ -21,7 +20,6 @@ ROOT_PASSWORD=${ROOT_PASSWORD:-password}
 ROOT_SSH=${ROOT_SSH:-0}
 HOSTNAME=${HOSTNAME:-marble}
 KDIR=${KDIR:-$ROOTDIR/linux-kernel-marble}
-CROSS_COMPILE=${CROSS_COMPILE:-$ROOTDIR/.toolchain/bin/aarch64-none-linux-gnu-}
 CACHE=${CACHE:-$ROOTDIR/.work/rootfs}
 FORCE=${FORCE:-0}
 
@@ -131,7 +129,7 @@ unshare --mount --pid --fork --kill-child --propagation private sh -eu -c '
   chroot "$target" /usr/bin/pacman -Syu --needed --noconfirm --disable-sandbox \
     base archlinuxarm-keyring linux-firmware kmod e2fsprogs dosfstools \
     networkmanager wpa_supplicant iw wireless-regdb openssh sudo \
-    curl git rsync less nano bash-completion man-db man-pages usbutils \
+    curl git rsync less nano bash-completion man-db man-pages usbutils terminus-font \
     alsa-utils bluez bluez-utils feedbackd libcamera libcamera-tools \
     iio-sensor-proxy modemmanager libqmi \
     base-devel meson ninja cmake json-c valgrind
@@ -146,6 +144,9 @@ EOF
 
 log "Setting hostname to $HOSTNAME"
 echo "$HOSTNAME" > "$TARGET/etc/hostname"
+
+log "Configuring the Terminus console font"
+printf 'FONT=ter-132n\n' > "$TARGET/etc/vconsole.conf"
 
 log "Writing /etc/fstab"
 {

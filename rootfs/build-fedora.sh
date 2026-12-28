@@ -7,7 +7,6 @@
 #   ROOT_PASSWORD      root password (default: password)
 #   HOSTNAME           hostname (default: marble)
 #   KDIR               built kernel tree for modules (default: linux-kernel-marble)
-#   CROSS_COMPILE      toolchain prefix (default: .toolchain/bin/aarch64-none-linux-gnu-)
 #   FEDORA_RELEASEVER  Fedora release (default: 45)
 #   FORCE=1            allow a non-empty target directory
 set -eu
@@ -17,7 +16,6 @@ TARGET=${1:-}
 ROOT_PASSWORD=${ROOT_PASSWORD:-password}
 HOSTNAME=${HOSTNAME:-marble}
 KDIR=${KDIR:-$ROOTDIR/linux-kernel-marble}
-CROSS_COMPILE=${CROSS_COMPILE:-$ROOTDIR/.toolchain/bin/aarch64-none-linux-gnu-}
 FEDORA_RELEASEVER=${FEDORA_RELEASEVER:-45}
 FORCE=${FORCE:-0}
 

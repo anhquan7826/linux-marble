@@ -17,10 +17,10 @@ Back up all important data from the phone before continuing. Repartitioning or c
 
 ## Environment setup
 
-Run this from the project root:
+Run this from the project root if you need a cross compiler (not needed if you build on arm64 host):
 
 ```sh
-source ./envsetup.sh
+./cross-compile-setup.sh
 ```
 
 This initializes the AArch64 toolchain and build environment.
@@ -45,7 +45,9 @@ The kernel build produces:
 - Device trees in `linux-kernel-marble/arch/arm64/boot/dts/qcom/`
 - Kernel modules
 
-The Device Tree Blob for this device is named `sm8475-xiaomi-marble.dtb`.
+This kernel build produces `sm7475-xiaomi-marble.dtb`. Use that DTB with the
+matching kernel image and modules, not a leftover `sm8475-xiaomi-marble.dtb`
+from an earlier build.
 
 ## Build the initramfs
 
@@ -111,11 +113,12 @@ Linux ARM image and package endpoints by default. `ALARM_BASE` and
 The builder verifies the signed image, initializes Pacman's keyring, and
 installs an up-to-date `base` system with Wi-Fi, filesystem tools, manuals,
 audio and Bluetooth utilities, and the tools needed to build the Marble
-addons. It enables NetworkManager and configures `en_US.UTF-8`. It uses the
-Marble kernel and the existing U-Boot/ESP workflow, not the stock Arch kernel
-or a PC bootloader. Install the Marble addons separately for device-specific
-firmware and configuration. This does not install a desktop or the full
-Qualcomm cellular stack.
+addons. It enables NetworkManager and configures `en_US.UTF-8`. The local
+TTY uses the larger, 32-pixel Terminus font (`ter-132n`) at boot. The builder
+uses the Marble kernel and the existing U-Boot/ESP workflow, not the stock
+Arch kernel or a PC bootloader. Install the Marble addons separately for
+device-specific firmware and configuration. This does not install a desktop
+or the full Qualcomm cellular stack.
 
 After boot, log in locally as `root` (default password: `password`), change
 the root password with `passwd`, and run `passwd alarm` to enable the regular
@@ -303,12 +306,14 @@ Mount the ESP partition and copy the built kernel, Device Tree Blob, and initram
 ```sh
 sudo mount /dev/<esp-partition> /mnt/esp
 sudo cp linux-kernel-marble/arch/arm64/boot/Image.gz /mnt/esp/
-sudo cp linux-kernel-marble/arch/arm64/boot/dts/qcom/sm8475-xiaomi-marble.dtb /mnt/esp/
+sudo cp linux-kernel-marble/arch/arm64/boot/dts/qcom/sm7475-xiaomi-marble.dtb /mnt/esp/
 sudo cp initramfs-marble/initramfs /mnt/esp/
 sudo umount /mnt/esp
 ```
 
-Configure `/extlinux/others.conf` on the ESP partition according to the U-Boot guide. Add the kernel command-line root UUID for the ext4 root partition.
+Configure `/extlinux/others.conf` on the ESP partition according to the U-Boot guide.
+Set its `fdt` path to `/sm7475-xiaomi-marble.dtb` and add the kernel command-line
+root UUID for the ext4 root partition.
 
 Copy the completed root filesystem to the root partition:
 
